@@ -1,0 +1,17 @@
+{
+  "files.exclude": {
+    "app": true,
+    "library": true,
+  },
+  "python.analysis.exclude": ["**"],
+  "python.analysis.diagnosticMode": "openFilesOnly",
+  "python.analysis.indexing": false,
+  "python.defaultInterpreterPath": "/usr/bin/python",
+  "python-envs.pythonProjects": [
+    {
+      "path": ".",
+      "envManager": "ms-python.python:system",
+      "packageManager": "ms-python.python:pip"
+    }
+  ]
+}

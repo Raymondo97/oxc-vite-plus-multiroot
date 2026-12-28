@@ -1,0 +1,26 @@
+{
+  "folders": [
+    {
+      "name": "Root Configs",
+      "path": "."
+    },
+    {
+      "path": "app"
+    },
+    {
+      "path": "library"
+    }
+  ],
+  "settings": {
+    "[typescript]": {
+      "editor.defaultFormatter": "oxc.oxc-vscode",
+      "editor.formatOnSave": true
+    },
+    "files.autoSave": "off"
+  },
+  "extensions": {
+    "recommendations": [
+      "oxc.oxc-vscode"
+    ]
+  }
+}
