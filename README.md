@@ -13,8 +13,7 @@ separately. Use a checkout outside any existing JS workspace.
 
 ## Setup
 
-Tested on Linux with Node 24.24.0, pnpm 11.25.0, Vite+ 1.6.0,
-Oxlint 1.93.0 and Oxfmt 0.78.0. The original editor report used Oxc 1.64.2.
+Both project catalogs pin Vite+ 1.12.0. The original editor report used Oxc 1.64.2.
 Use a clean VS Code profile with the Oxc extension enabled and no binary or
 config path overrides. Review the files before trusting the workspace.
 
@@ -60,6 +59,41 @@ check both directions when switching projects. Record the extension version or
 commit, first folder, active file, server path and working directory if logged,
 formatted line, and diagnostic rule. Report startup and config behavior separately.
 
+## Optional workaround for the nested frontend
+
+**Run the reproduction above first.** Keep the override local so a fresh
+checkout still demonstrates the original behavior.
+
+In VS Code Remote - SSH on Linux with Vite+ 1.12.0, the test build of
+[PR #457 at `3756de3`](https://github.com/oxc-project/oxc-vscode/pull/457/commits/3756de3344ba540a78b8f7a3abc10b522711d76f)
+started both servers in `library` with either folder order. With the parent
+first, Oxfmt still applied the library's formatting to the nested frontend.
+
+If both servers start, try the following in `parent-first.code-workspace`.
+If startup fails with `Package not found in workspace`, try
+`library-first.code-workspace` first. The settings below select config files
+and do not change the server's working directory.
+
+1. Create `app/.vscode/settings.json` locally, or merge these keys into the
+   existing file. The path is relative to the `app` workspace folder.
+
+   ```json
+   {
+     "oxc.configPath": "frontend/vite.config.ts",
+     "oxc.fmt.configPath": "frontend/vite.config.ts"
+   }
+   ```
+
+2. Run **Developer: Reload Window** and repeat the formatting and lint checks
+   in both projects. Leave `library` and the workspace files unchanged.
+3. Compare with [Expected results](#expected-results). In the parent-first
+   test, the frontend used single quotes, omitted semicolons and reported
+   `no-alert`. The library kept double quotes, semicolons and `no-debugger`.
+
+**Reset before retesting.** Remove the file if you created it for this test,
+or restore its previous settings. Undo any fixture edits and reload the
+window. Keep the local override out of commits.
+
 ## Optional direct server comparison
 
 Run `python3 probe.py` from the root (Python 3.10+, standard library only).
@@ -68,7 +102,8 @@ stdio. It edits documents in memory. It does not load the VS Code extension or
 test its discovery logic. It prints observations and does not assert that a bug
 must occur. Diagnostics are asynchronous, so missing output is inconclusive.
 
-Observed with the pinned toolchain on Linux:
+The original Linux probe used Node 24.24.0, pnpm 11.25.0, Vite+ 1.6.0,
+Oxlint 1.93.0 and Oxfmt 0.78.0. The probe ignores VS Code folder settings.
 
 | Launch | Result |
 | --- | --- |
